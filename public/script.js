@@ -5,20 +5,38 @@
 /**
  * CONFIGURAÇÃO — todos os textos da página ficam aqui.
  * ------------------------------------------------------------------------
- * Troque o texto entre aspas e publique. Campos vazios ("") somem da página
- * (vale para DATA e LOCAL). Em SUCESSO_TITULO, {nome} vira o primeiro nome
- * de quem confirmou, em dourado.
+ * Troque o texto entre aspas e publique. Campos de local vazios ("") somem da
+ * página. Em SUCESSO_TITULO, {nome} vira o primeiro nome de quem confirmou,
+ * em dourado.
+ *
+ * DATA_ISO é a fonte única de data e hora: dela saem o bloco "Data / Início da
+ * programação", o contador e os botões de calendário (Google Agenda e .ics,
+ * gerado no navegador). Vazio = "Data a confirmar" e sem botões de calendário.
  *
  * A prévia do link no WhatsApp (título/descrição/imagem) não sai daqui:
  * fica nas tags og:* do index.html. Ver README.md.
  */
 const CONFIG = {
-  SELO: "Convite especial",
   TITULO: "Formatura",
   TITULO_DESTAQUE: "Colégio CPPEM", // parte do título em dourado
   SUBTITULO: "Confirme sua presença deixando seu nome e WhatsApp.",
-  DATA: "", // ex.: "Sábado, 19 de dezembro" (vazio = não aparece)
-  HORARIO: "Início às 19h", // vazio = não aparece
+
+  // Quando. Formato: "AAAA-MM-DDTHH:MM:SS-03:00" (horário de Recife).
+  DATA_ISO: "2026-12-09T19:00:00-03:00",
+  DURACAO_HORAS: 3, // término no calendário = início + isto
+  ROTULO_DATA: "Data",
+  DATA_A_CONFIRMAR: "Data a confirmar",
+  ROTULO_HORARIO: "Início da programação",
+  MOSTRAR_CONTADOR: true, // "Faltam 2 dias" / "Faltam 5 h" / "É hoje!" ao lado da data
+
+  // Calendário
+  ROTULO_AGENDA: "Adicionar ao calendário",
+  BOTAO_GOOGLE: "Google Agenda",
+  BOTAO_ICS: "iPhone / Outlook",
+  AGENDA_TITULO: "Formatura Colégio CPPEM",
+  AGENDA_DESCRICAO: "Formatura do Colégio CPPEM. Início da programação às 19h.\nComo chegar: https://maps.app.goo.gl/oQS1XiiBH7br9eM4A\nConvite: https://formatura.cppem.com.br",
+  AGENDA_LOCAL: "Nova sede do Colégio CPPEM, Rodovia PE-095, 562 - Luiz Gonzaga, Caruaru - PE, 55015-020",
+  AGENDA_ARQUIVO: "formatura-colegio-cppem.ics",
 
   // Local (cartão "Onde vai ser" com botão do Google Maps). LOCAL_NOME e
   // LOCAL_ENDERECO vazios = o cartão some. MAPA_URL vazio = o botão some.
@@ -51,12 +69,14 @@ const CONFIG = {
 /* ------------------------------------------------------------------------ */
 (function aplicarTextos() {
   const mapa = {
-    selo: CONFIG.SELO,
     titulo: CONFIG.TITULO,
     tituloDestaque: CONFIG.TITULO_DESTAQUE,
     subtitulo: CONFIG.SUBTITULO,
-    data: CONFIG.DATA,
-    horario: CONFIG.HORARIO,
+    rotuloData: CONFIG.ROTULO_DATA,
+    rotuloHorario: CONFIG.ROTULO_HORARIO,
+    rotuloAgenda: CONFIG.ROTULO_AGENDA,
+    botaoGoogle: CONFIG.BOTAO_GOOGLE,
+    botaoIcs: CONFIG.BOTAO_ICS,
     localRotulo: CONFIG.LOCAL_ROTULO,
     localNome: CONFIG.LOCAL_NOME,
     localEndereco: CONFIG.LOCAL_ENDERECO,
@@ -77,16 +97,198 @@ const CONFIG = {
   });
   const tem = (v) => Boolean(v && String(v).trim());
   document.querySelectorAll("[data-texto]").forEach((el) => {
-    if (el.closest(".chip, .local") && !tem(el.textContent)) el.hidden = true;
+    if (el.closest(".local") && !tem(el.textContent)) el.hidden = true;
   });
-  document.getElementById("chip-data").hidden = !tem(CONFIG.DATA);
-  document.getElementById("chip-horario").hidden = !tem(CONFIG.HORARIO);
-  document.getElementById("chips").hidden = !(tem(CONFIG.DATA) || tem(CONFIG.HORARIO));
   document.getElementById("local").hidden = !(tem(CONFIG.LOCAL_NOME) || tem(CONFIG.LOCAL_ENDERECO));
   const btnMapa = document.getElementById("btn-mapa");
   if (tem(CONFIG.MAPA_URL)) btnMapa.href = CONFIG.MAPA_URL;
   else btnMapa.hidden = true;
   document.querySelectorAll(".form__nota").forEach((el) => (el.hidden = !tem(CONFIG.NOTA)));
+})();
+
+/* ------------------------------------------------------------------------ */
+/* Quando: data, horário, contador e calendário                              */
+/* ------------------------------------------------------------------------ */
+const FUSO = "America/Recife";
+
+/** Início do evento (Date) a partir de CONFIG.DATA_ISO, ou null se vazio/inválido. */
+function inicioEvento() {
+  const v = String(CONFIG.DATA_ISO || "").trim();
+  if (!v) return null;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) {
+    console.warn("CONFIG.DATA_ISO inválida:", v);
+    return null;
+  }
+  return d;
+}
+
+function partesRecife(d) {
+  const f = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const p = {};
+  f.formatToParts(d).forEach((x) => (p[x.type] = x.value));
+  return p;
+}
+
+/** "19h" ou "19h30" */
+function horaCurta(d) {
+  const p = partesRecife(d);
+  return `${Number(p.hour)}h${p.minute !== "00" ? p.minute : ""}`;
+}
+
+/** "Quarta-feira, 9 de dezembro" */
+function dataLonga(d) {
+  const p = partesRecife(d);
+  const dia = p.weekday.charAt(0).toUpperCase() + p.weekday.slice(1);
+  return `${dia}, ${p.day} de ${p.month}`;
+}
+
+/** 20261209T220000Z */
+function utcCompacto(d) {
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function fimEvento(ini) {
+  const h = Number(CONFIG.DURACAO_HORAS) > 0 ? Number(CONFIG.DURACAO_HORAS) : 3;
+  return new Date(ini.getTime() + h * 3600 * 1000);
+}
+
+function linkGoogleAgenda(ini) {
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: CONFIG.AGENDA_TITULO,
+    dates: `${utcCompacto(ini)}/${utcCompacto(fimEvento(ini))}`,
+    ctz: FUSO,
+    details: CONFIG.AGENDA_DESCRICAO.replace(/\\n/g, "\n"),
+    location: CONFIG.AGENDA_LOCAL,
+  });
+  return "https://calendar.google.com/calendar/render?" + p.toString();
+}
+
+/** Escapa texto para .ics (RFC 5545). */
+function icsTexto(v) {
+  return String(v || "")
+    .replace(/\\n/g, "\n")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+/** Dobra linhas em até 75 bytes (UTF-8), continuação começa com espaço. */
+function icsDobrar(linha) {
+  const enc = new TextEncoder();
+  const out = [];
+  let atual = "";
+  for (const ch of linha) {
+    const limite = out.length ? 74 : 75;
+    if (enc.encode(atual + ch).length > limite) {
+      out.push(atual);
+      atual = ch;
+    } else atual += ch;
+  }
+  out.push(atual);
+  return out.join("\r\n ");
+}
+
+function gerarIcs(ini) {
+  const agora = utcCompacto(new Date());
+  const linhas = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Colegio CPPEM//Convite Formatura//PT-BR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:formatura-${utcCompacto(ini)}@formatura.cppem.com.br`,
+    `DTSTAMP:${agora}`,
+    `DTSTART:${utcCompacto(ini)}`,
+    `DTEND:${utcCompacto(fimEvento(ini))}`,
+    `SUMMARY:${icsTexto(CONFIG.AGENDA_TITULO)}`,
+    `DESCRIPTION:${icsTexto(CONFIG.AGENDA_DESCRICAO)}`,
+    `LOCATION:${icsTexto(CONFIG.AGENDA_LOCAL)}`,
+    "URL:https://formatura.cppem.com.br",
+    "STATUS:CONFIRMED",
+    "TRANSP:OPAQUE",
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${icsTexto(CONFIG.AGENDA_TITULO)} começa em 1 hora`,
+    "TRIGGER:-PT1H",
+    "END:VALARM",
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${icsTexto(CONFIG.AGENDA_TITULO)} começa em 30 minutos`,
+    "TRIGGER:-PT30M",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return linhas.map(icsDobrar).join("\r\n") + "\r\n";
+}
+
+function baixarIcs(ini) {
+  const conteudo = gerarIcs(ini);
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) {
+    // O Safari do iPhone abre o "Adicionar à agenda" com data: URI; download de Blob ele ignora.
+    location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(conteudo);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([conteudo], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = CONFIG.AGENDA_ARQUIVO || "evento.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function textoContador(ini) {
+  const falta = ini.getTime() - Date.now();
+  if (Date.now() > fimEvento(ini).getTime()) return ""; // já terminou
+  if (falta <= 0) return "Acontecendo agora";
+  const mesmoDia = (a, b) => a.day === b.day && a.month === b.month;
+  const dia = partesRecife(ini);
+  if (falta < 86400000 && mesmoDia(partesRecife(new Date()), dia)) return "É hoje!";
+  if (falta < 2 * 86400000 && mesmoDia(partesRecife(new Date(Date.now() + 86400000)), dia)) return "É amanhã!";
+  const horas = Math.ceil(falta / 3600000);
+  if (horas < 48) return `Faltam ${horas} h`;
+  return `Faltam ${Math.ceil(falta / 86400000)} dias`;
+}
+
+(function quando() {
+  const ini = inicioEvento();
+  const elData = document.getElementById("quando-data");
+  const elHora = document.getElementById("quando-hora");
+  const blocosAgenda = document.querySelectorAll("[data-agenda]");
+  if (!ini) {
+    elData.textContent = CONFIG.DATA_A_CONFIRMAR;
+    // sem data, o horário continua aparecendo se vier escrito no HTML
+    blocosAgenda.forEach((b) => (b.hidden = true));
+    return;
+  }
+  elData.textContent = dataLonga(ini);
+  elHora.textContent = horaCurta(ini);
+
+  if (CONFIG.MOSTRAR_CONTADOR) {
+    const t = textoContador(ini);
+    if (t) {
+      const selo = document.createElement("span");
+      selo.className = "quando__contador";
+      selo.textContent = t;
+      elData.after(selo);
+    }
+  }
+
+  const google = linkGoogleAgenda(ini);
+  blocosAgenda.forEach((b) => {
+    b.hidden = false;
+    b.querySelector("[data-agenda-google]").href = google;
+    b.querySelector("[data-agenda-ics]").addEventListener("click", () => baixarIcs(ini));
+  });
 })();
 
 /* ------------------------------------------------------------------------ */

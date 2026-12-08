@@ -168,9 +168,9 @@ body {
 }
 .brasao {
   position: relative;
-  width: 112px;
-  height: 112px;
-  margin: 0 auto 14px;
+  width: min(200px, 52vw);
+  aspect-ratio: 1;
+  margin: 0 auto 12px;
 }
 .brasao img {
   position: relative;
@@ -191,18 +191,6 @@ body {
   50% { transform: scale(1.06); opacity: 1; }
 }
 
-.eyebrow {
-  display: inline-block;
-  margin: 0 0 10px;
-  padding: 6px 14px;
-  border: 1px solid rgb(242 176 30 / 0.45);
-  border-radius: 999px;
-  background: rgb(242 176 30 / 0.1);
-  color: var(--gold-300);
-  font: 700 0.72rem/1 var(--f-rotulo);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
 
 .titulo {
   margin: 0;
@@ -239,34 +227,129 @@ body {
   text-wrap: pretty;
 }
 
-.chips {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+
+/* ---------- Quando ---------- */
+.quando {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgb(242 176 30 / 0.16), rgb(255 255 255 / 0.05) 55%);
+  border: 1px solid rgb(242 176 30 / 0.45);
+  box-shadow: 0 0 40px -18px rgb(242 176 30 / 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: subir 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.chip {
-  display: inline-flex;
+.quando__linha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.14);
-  font: 600 0.85rem/1.2 var(--f-rotulo);
 }
-.chip svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
+.quando__linha + .quando__linha {
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.quando__icone {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--gold-300), var(--gold) 55%, var(--gold-600));
+  box-shadow: 0 6px 16px -6px rgb(242 176 30 / 0.7);
+}
+.quando__icone svg {
+  width: 22px;
+  height: 22px;
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
+  stroke: var(--navy-950);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.quando__linha p {
+  margin: 0;
+}
+.quando__rotulo {
+  font: 700 0.68rem/1 var(--f-rotulo);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+.quando__valor {
+  margin-top: 5px !important;
+  font-family: var(--f-titulo);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.quando__contador {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(242 176 30 / 0.18);
+  color: var(--gold-300);
+  font: 700 0.72rem/1.2 var(--f-rotulo);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Adicionar ao calendário ---------- */
+.agenda {
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.agenda__rotulo {
+  margin: 0 0 10px;
+  text-align: center;
+  font: 700 0.72rem/1 var(--f-rotulo);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+.agenda__botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btn--agenda {
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.btn--agenda:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+/* versão sobre o cartão branco (tela de sucesso) */
+.agenda--claro {
+  margin: 0 0 14px;
+  border-top-color: var(--blue-100);
+}
+.agenda--claro .agenda__rotulo {
+  color: var(--muted);
+}
+.agenda--claro .btn--agenda {
+  background: var(--blue-50);
+  color: var(--navy);
+  border-color: var(--blue-100);
+}
+.agenda--claro .btn--agenda:hover {
+  background: #fff;
+  border-color: var(--gold);
 }
 
 /* ---------- Cartão ---------- */
@@ -703,8 +786,7 @@ body {
     gap: 28px;
   }
   .brasao {
-    width: 132px;
-    height: 132px;
+    width: 230px;
   }
   .cartao {
     padding: 36px 32px 28px;
@@ -717,5 +799,11 @@ body {
   *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 350px) {
+  .agenda__botoes {
+    grid-template-columns: 1fr;
   }
 }

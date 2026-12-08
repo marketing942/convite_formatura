@@ -30,12 +30,15 @@ Todos os textos ficam no objeto `CONFIG`, no topo de `public/script.js`:
 
 | Chave             | Hoje                                                   |
 | ----------------- | ------------------------------------------------------ |
-| `SELO`            | Convite especial                                       |
 | `TITULO`          | Formatura                                              |
 | `TITULO_DESTAQUE` | Colégio CPPEM (linha em dourado)                       |
 | `SUBTITULO`       | Confirme sua presença deixando seu nome e WhatsApp.    |
-| `DATA`            | *(vazio: não aparece)* ex.: `"Sábado, 19 de dezembro · 19h"` |
-| `HORARIO`         | Início às 19h                                          |
+| `DATA_ISO`        | `2026-12-09T19:00:00-03:00` (fonte única de data e hora; vazio = "Data a confirmar" e sem botões de calendário) |
+| `DURACAO_HORAS`   | 3 (término do evento no calendário)                    |
+| `ROTULO_DATA` / `DATA_A_CONFIRMAR` / `ROTULO_HORARIO` | Data / Data a confirmar / Início da programação |
+| `MOSTRAR_CONTADOR`| true ("Faltam 3 dias", "É amanhã!", "É hoje!", "Faltam 5 h") |
+| `ROTULO_AGENDA` / `BOTAO_GOOGLE` / `BOTAO_ICS` | Adicionar ao calendário / Google Agenda / iPhone / Outlook |
+| `AGENDA_TITULO` / `AGENDA_DESCRICAO` / `AGENDA_LOCAL` | título, descrição e endereço do evento no calendário |
 | `LOCAL_ROTULO`    | Onde vai ser                                           |
 | `LOCAL_NOME`      | Nova sede do Colégio CPPEM                             |
 | `LOCAL_ENDERECO`  | Rodovia PE-095, 562 · Luiz Gonzaga, Caruaru-PE         |
@@ -52,8 +55,14 @@ Todos os textos ficam no objeto `CONFIG`, no topo de `public/script.js`:
 | `RODAPE`          | Colégio CPPEM · Caruaru-PE                             |
 
 Edite, faça commit e push: a Vercel publica sozinha. Campo vazio (`""`) some da página
-(vale para `DATA`, `HORARIO`, `NOTA` e cada linha do local; sem `LOCAL_NOME` e sem
+(vale para `NOTA` e cada linha do local; sem `LOCAL_NOME` e sem
 `LOCAL_ENDERECO` o cartão do local inteiro some; sem `MAPA_URL` some o botão "Como chegar").
+
+**Calendário:** os botões "Google Agenda" e "iPhone / Outlook" aparecem no bloco de data
+e na tela de sucesso. O link do Google e o arquivo `.ics` são montados no navegador a partir
+do CONFIG (`DATA_ISO`, `DURACAO_HORAS`, `AGENDA_*`): mudou a data, muda tudo junto, sem
+arquivo fixo. O `.ics` vai com horário em UTC e dois lembretes (1 h e 30 min antes). No iPhone
+ele abre direto o "Adicionar à agenda"; nos outros aparelhos é baixado.
 
 **Prévia do link no WhatsApp:** o WhatsApp não roda JavaScript, então o título, a descrição e
 a imagem da prévia ficam nas tags `og:*` do `public/index.html` (e no `<title>`). Ao mudar o

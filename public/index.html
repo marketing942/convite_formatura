@@ -38,23 +38,41 @@
         <span class="brasao__halo"></span>
         <img src="assets/logo-colegio.png" width="400" height="400" alt="Brasão do Colégio CPPEM" />
       </div>
-      <p class="eyebrow" data-texto="selo">Convite especial</p>
       <h1 class="titulo"><span data-texto="titulo">Formatura</span> <span class="ouro" data-texto="tituloDestaque">Colégio CPPEM</span></h1>
       <div class="linha-ouro" aria-hidden="true"></div>
       <p class="subtitulo" data-texto="subtitulo">Confirme sua presença deixando seu nome e WhatsApp.</p>
 
-      <!-- Data e horário: só aparecem quando preenchidos no CONFIG (script.js). -->
-      <ul class="chips" id="chips" aria-label="Quando" hidden>
-        <li class="chip" id="chip-data" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-          <span data-texto="data"></span>
-        </li>
-        <li class="chip" id="chip-horario" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span data-texto="horario">Início às 19h</span>
-        </li>
-      </ul>
     </header>
+
+    <!-- ============================ QUANDO ============================ -->
+    <!-- Data e horário vêm do CONFIG (script.js). Sem DATA_ISO: "Data a confirmar" e sem botões de agenda. -->
+    <section class="quando" aria-label="Quando">
+      <div class="quando__linha">
+        <span class="quando__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        </span>
+        <div>
+          <p class="quando__rotulo" data-texto="rotuloData">Data</p>
+          <p class="quando__valor" id="quando-data">Data a confirmar</p>
+        </div>
+      </div>
+      <div class="quando__linha" id="quando-horario">
+        <span class="quando__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <div>
+          <p class="quando__rotulo" data-texto="rotuloHorario">Início da programação</p>
+          <p class="quando__valor" id="quando-hora">19h</p>
+        </div>
+      </div>
+      <div class="agenda" data-agenda hidden>
+        <p class="agenda__rotulo" data-texto="rotuloAgenda">Adicionar ao calendário</p>
+        <div class="agenda__botoes">
+          <a class="btn btn--agenda" data-agenda-google target="_blank" rel="noopener" href="#"><span data-texto="botaoGoogle">Google Agenda</span></a>
+          <button type="button" class="btn btn--agenda" data-agenda-ics><span data-texto="botaoIcs">iPhone / Outlook</span></button>
+        </div>
+      </div>
+    </section>
 
     <!-- ============================ CARTÃO ============================ -->
     <section class="cartao" aria-labelledby="form-titulo">
@@ -113,6 +131,13 @@
         </div>
         <h2 class="sucesso__titulo" id="sucesso-titulo">Presença confirmada!</h2>
         <p class="sucesso__texto" data-texto="sucessoTexto">Nos vemos na formatura.</p>
+        <div class="agenda agenda--claro" data-agenda hidden>
+          <p class="agenda__rotulo" data-texto="rotuloAgenda">Adicionar ao calendário</p>
+          <div class="agenda__botoes">
+            <a class="btn btn--agenda" data-agenda-google target="_blank" rel="noopener" href="#"><span data-texto="botaoGoogle">Google Agenda</span></a>
+            <button type="button" class="btn btn--agenda" data-agenda-ics><span data-texto="botaoIcs">iPhone / Outlook</span></button>
+          </div>
+        </div>
         <button type="button" class="link" id="btn-outra" data-texto="botaoOutra">Confirmar outra pessoa</button>
       </div>
       <div class="confete" id="confete" aria-hidden="true"></div>
