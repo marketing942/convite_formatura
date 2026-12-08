@@ -35,8 +35,9 @@ Todos os textos ficam no objeto `CONFIG`, no topo de `public/script.js`:
 | `SUBTITULO`       | Confirme sua presença deixando seu nome e WhatsApp.    |
 | `DATA_ISO`        | `2026-12-09T19:00:00-03:00` (fonte única de data e hora; vazio = "Data a confirmar" e sem botões de calendário) |
 | `DURACAO_HORAS`   | 3 (término do evento no calendário)                    |
-| `ROTULO_DATA` / `DATA_A_CONFIRMAR` / `ROTULO_HORARIO` | Data / Data a confirmar / Início da programação |
-| `MOSTRAR_CONTADOR`| true ("Faltam 3 dias", "É amanhã!", "É hoje!", "Faltam 5 h") |
+| `DATA_A_CONFIRMAR`| Data a confirmar (aparece na linha do topo enquanto `DATA_ISO` estiver vazio) |
+| `MOSTRAR_CONTADOR`| true (acrescenta "É amanhã!", "É hoje!", "Faltam 3 dias" à linha "Quarta, 9/12 · 19h") |
+| `NOTA_AGENDA`     | Lembretes 1 h e 30 min antes (iPhone / Outlook).        |
 | `ROTULO_AGENDA` / `BOTAO_GOOGLE` / `BOTAO_ICS` | Adicionar ao calendário / Google Agenda / iPhone / Outlook |
 | `AGENDA_TITULO` / `AGENDA_DESCRICAO` / `AGENDA_LOCAL` | título, descrição e endereço do evento no calendário |
 | `LOCAL_ROTULO`    | Onde vai ser                                           |
@@ -58,8 +59,10 @@ Edite, faça commit e push: a Vercel publica sozinha. Campo vazio (`""`) some da
 (vale para `NOTA` e cada linha do local; sem `LOCAL_NOME` e sem
 `LOCAL_ENDERECO` o cartão do local inteiro some; sem `MAPA_URL` some o botão "Como chegar").
 
-**Calendário:** os botões "Google Agenda" e "iPhone / Outlook" aparecem no bloco de data
-e na tela de sucesso. O link do Google e o arquivo `.ics` são montados no navegador a partir
+**Data e calendário:** antes de confirmar, só a linha discreta "Quarta, 9/12 · 19h" abaixo
+do subtítulo. Depois de confirmar, o mesmo cartão do formulário (mesma altura) vira: confete,
+"Adicionar ao calendário" em destaque (Google Agenda / iPhone-Outlook), a mensagem de
+confirmação logo abaixo e "Confirmar outra pessoa" no fim. O link do Google e o arquivo `.ics` são montados no navegador a partir
 do CONFIG (`DATA_ISO`, `DURACAO_HORAS`, `AGENDA_*`): mudou a data, muda tudo junto, sem
 arquivo fixo. O `.ics` vai com horário em UTC e dois lembretes (1 h e 30 min antes). No iPhone
 ele abre direto o "Adicionar à agenda"; nos outros aparelhos é baixado.

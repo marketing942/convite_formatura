@@ -9,8 +9,8 @@
  * página. Em SUCESSO_TITULO, {nome} vira o primeiro nome de quem confirmou,
  * em dourado.
  *
- * DATA_ISO é a fonte única de data e hora: dela saem o bloco "Data / Início da
- * programação", o contador e os botões de calendário (Google Agenda e .ics,
+ * DATA_ISO é a fonte única de data e hora: dela saem a linha "Quarta, 9/12 · 19h"
+ * do topo e, depois de confirmar, os botões de calendário (Google Agenda e .ics
  * gerado no navegador). Vazio = "Data a confirmar" e sem botões de calendário.
  *
  * A prévia do link no WhatsApp (título/descrição/imagem) não sai daqui:
@@ -24,15 +24,14 @@ const CONFIG = {
   // Quando. Formato: "AAAA-MM-DDTHH:MM:SS-03:00" (horário de Recife).
   DATA_ISO: "2026-12-09T19:00:00-03:00",
   DURACAO_HORAS: 3, // término no calendário = início + isto
-  ROTULO_DATA: "Data",
   DATA_A_CONFIRMAR: "Data a confirmar",
-  ROTULO_HORARIO: "Início da programação",
-  MOSTRAR_CONTADOR: true, // "Faltam 2 dias" / "Faltam 5 h" / "É hoje!" ao lado da data
+  MOSTRAR_CONTADOR: true, // "· É amanhã!" / "· Faltam 3 dias" / "· É hoje!" no fim da linha da data
 
   // Calendário
   ROTULO_AGENDA: "Adicionar ao calendário",
   BOTAO_GOOGLE: "Google Agenda",
   BOTAO_ICS: "iPhone / Outlook",
+  NOTA_AGENDA: "Lembretes 1 h e 30 min antes (iPhone / Outlook).",
   AGENDA_TITULO: "Formatura Colégio CPPEM",
   AGENDA_DESCRICAO: "Formatura do Colégio CPPEM. Início da programação às 19h.\nComo chegar: https://maps.app.goo.gl/oQS1XiiBH7br9eM4A\nConvite: https://formatura.cppem.com.br",
   AGENDA_LOCAL: "Nova sede do Colégio CPPEM, Rodovia PE-095, 562 - Luiz Gonzaga, Caruaru - PE, 55015-020",
@@ -72,11 +71,10 @@ const CONFIG = {
     titulo: CONFIG.TITULO,
     tituloDestaque: CONFIG.TITULO_DESTAQUE,
     subtitulo: CONFIG.SUBTITULO,
-    rotuloData: CONFIG.ROTULO_DATA,
-    rotuloHorario: CONFIG.ROTULO_HORARIO,
     rotuloAgenda: CONFIG.ROTULO_AGENDA,
     botaoGoogle: CONFIG.BOTAO_GOOGLE,
     botaoIcs: CONFIG.BOTAO_ICS,
+    notaAgenda: CONFIG.NOTA_AGENDA,
     localRotulo: CONFIG.LOCAL_ROTULO,
     localNome: CONFIG.LOCAL_NOME,
     localEndereco: CONFIG.LOCAL_ENDERECO,
@@ -136,6 +134,14 @@ function partesRecife(d) {
 function horaCurta(d) {
   const p = partesRecife(d);
   return `${Number(p.hour)}h${p.minute !== "00" ? p.minute : ""}`;
+}
+
+/** "Quarta, 9/12" */
+function dataCurta(d) {
+  const p = partesRecife(d);
+  const dia = p.weekday.split("-")[0];
+  const mes = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, month: "numeric" }).format(d);
+  return `${dia.charAt(0).toUpperCase() + dia.slice(1)}, ${p.day}/${mes}`;
 }
 
 /** "Quarta-feira, 9 de dezembro" */
@@ -261,27 +267,25 @@ function textoContador(ini) {
 
 (function quando() {
   const ini = inicioEvento();
-  const elData = document.getElementById("quando-data");
-  const elHora = document.getElementById("quando-hora");
+  const texto = document.getElementById("quando-texto");
   const blocosAgenda = document.querySelectorAll("[data-agenda]");
   if (!ini) {
-    elData.textContent = CONFIG.DATA_A_CONFIRMAR;
-    // sem data, o horário continua aparecendo se vier escrito no HTML
+    texto.textContent = CONFIG.DATA_A_CONFIRMAR;
     blocosAgenda.forEach((b) => (b.hidden = true));
     return;
   }
-  elData.textContent = dataLonga(ini);
-  elHora.textContent = horaCurta(ini);
-
+  texto.textContent = `${dataCurta(ini)} · ${horaCurta(ini)}`;
   if (CONFIG.MOSTRAR_CONTADOR) {
     const t = textoContador(ini);
     if (t) {
-      const selo = document.createElement("span");
-      selo.className = "quando__contador";
-      selo.textContent = t;
-      elData.after(selo);
+      const c = document.createElement("span");
+      c.className = "quando-linha__contador";
+      c.textContent = t;
+      texto.after(c);
     }
   }
+  const agendaQuando = document.getElementById("agenda-quando");
+  if (agendaQuando) agendaQuando.textContent = `${dataLonga(ini)} · ${horaCurta(ini)}`;
 
   const google = linkGoogleAgenda(ini);
   blocosAgenda.forEach((b) => {
@@ -450,6 +454,9 @@ function soltarConfete() {
       s.textContent = primeiroNome(r.nome);
       sucessoTitulo.append(s, depois);
     }
+    // o cartão mantém a altura do formulário: a tela de sucesso troca o conteúdo sem pular o layout
+    const cartao = blocoForm.closest(".cartao");
+    if (!blocoForm.hidden && cartao) cartao.style.minHeight = cartao.offsetHeight + "px";
     blocoForm.hidden = true;
     sucesso.hidden = false;
     sucesso.classList.toggle("animar", Boolean(comFesta));
