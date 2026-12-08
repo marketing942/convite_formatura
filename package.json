@@ -1,0 +1,7 @@
+{
+  "name": "convite-formatura",
+  "private": true,
+  "type": "module",
+  "description": "Convite da Formatura do Colégio CPPEM com confirmação de presença (nome + WhatsApp) no Notion",
+  "engines": { "node": ">=20" }
+}

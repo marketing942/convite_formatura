@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Formatura Colégio CPPEM | Confirme sua presença</title>
+  <meta name="description" content="Convite da Formatura do Colégio CPPEM. Confirme sua presença deixando seu nome e WhatsApp." />
+  <meta name="theme-color" content="#0a2356" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Prévia do link no WhatsApp: robôs não rodam JS, então estes textos ficam aqui (ver README). -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Colégio CPPEM" />
+  <meta property="og:title" content="Formatura Colégio CPPEM · Você é nosso convidado" />
+  <meta property="og:description" content="Confirme sua presença deixando seu nome e WhatsApp." />
+  <meta property="og:image" content="https://formatura.cppem.com.br/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fundo" aria-hidden="true">
+    <div class="orbes"><i></i><i></i><i></i></div>
+    <div class="grade"></div>
+  </div>
+
+  <main class="pagina">
+    <!-- ============================ CABEÇA ============================ -->
+    <header class="cabeca">
+      <div class="brasao">
+        <span class="brasao__halo"></span>
+        <img src="assets/logo-colegio.png" width="400" height="400" alt="Brasão do Colégio CPPEM" />
+      </div>
+      <p class="eyebrow" data-texto="selo">Convite especial</p>
+      <h1 class="titulo"><span data-texto="titulo">Formatura</span> <span class="ouro" data-texto="tituloDestaque">Colégio CPPEM</span></h1>
+      <div class="linha-ouro" aria-hidden="true"></div>
+      <p class="subtitulo" data-texto="subtitulo">Confirme sua presença deixando seu nome e WhatsApp.</p>
+
+      <!-- Data e horário: só aparecem quando preenchidos no CONFIG (script.js). -->
+      <ul class="chips" id="chips" aria-label="Quando" hidden>
+        <li class="chip" id="chip-data" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span data-texto="data"></span>
+        </li>
+        <li class="chip" id="chip-horario" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span data-texto="horario">Início às 19h</span>
+        </li>
+      </ul>
+    </header>
+
+    <!-- ============================ CARTÃO ============================ -->
+    <section class="cartao" aria-labelledby="form-titulo">
+      <svg class="cartao__capelo" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 12 2 26l30 14 30-14z" />
+        <path d="M14 32v12c0 4 8 8 18 8s18-4 18-8V32l-18 8z" />
+        <path class="borla" d="M56 28v14" />
+        <circle class="borla" cx="56" cy="45" r="2.6" />
+      </svg>
+
+      <div id="bloco-form">
+        <h2 id="form-titulo" class="cartao__titulo" data-texto="formTitulo">Confirmação de presença</h2>
+
+        <!--
+          Envia { nome, telefone, origem, comparecera: "Sim", site } para /api/confirmar
+          (função da Vercel), que grava no Notion: HUB - COLÉGIO CPPEM →
+          "Confirmações Formatura Colégio". Ver README.md.
+        -->
+        <form id="form" class="form" novalidate>
+          <div class="campo">
+            <label for="nome" data-texto="rotuloNome">Nome completo</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" autocapitalize="words"
+                   placeholder="Como está no convite" required minlength="2" maxlength="120"
+                   aria-describedby="erro-nome" />
+            <p class="campo__erro" id="erro-nome" aria-live="polite"></p>
+          </div>
+
+          <div class="campo">
+            <label for="telefone" data-texto="rotuloTelefone">WhatsApp</label>
+            <div class="campo__tel">
+              <span class="campo__ddi" aria-hidden="true">+55</span>
+              <input id="telefone" name="telefone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                     placeholder="(81) 99999-9999" required maxlength="16" aria-describedby="erro-telefone" />
+            </div>
+            <p class="campo__erro" id="erro-telefone" aria-live="polite"></p>
+          </div>
+
+          <!-- Campo-isca: invisível para pessoas; robô que preenche é descartado no servidor. -->
+          <div class="isca" aria-hidden="true">
+            <label for="site">Não preencha este campo</label>
+            <input id="site" name="site" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn btn--ouro" id="btn-enviar">
+            <span class="btn__texto" data-texto="botao">Confirmar presença</span>
+            <span class="btn__giro" aria-hidden="true"></span>
+          </button>
+          <p class="form__erro" id="erro-envio" role="alert" hidden></p>
+          <p class="form__nota" data-texto="nota">Usamos seus dados só para falar com você sobre a formatura.</p>
+        </form>
+      </div>
+
+      <div class="sucesso" id="sucesso" hidden tabindex="-1">
+        <div class="sucesso__selo" aria-hidden="true">
+          <svg viewBox="0 0 52 52"><circle class="sucesso__anel" cx="26" cy="26" r="24"/><path class="sucesso__check" d="M15 27l7 7 15-16"/></svg>
+        </div>
+        <h2 class="sucesso__titulo" id="sucesso-titulo">Presença confirmada!</h2>
+        <p class="sucesso__texto" data-texto="sucessoTexto">Nos vemos na formatura.</p>
+        <button type="button" class="link" id="btn-outra" data-texto="botaoOutra">Confirmar outra pessoa</button>
+      </div>
+      <div class="confete" id="confete" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============================ LOCAL ============================ -->
+    <!-- Só aparece com LOCAL_NOME ou LOCAL_ENDERECO no CONFIG. -->
+    <section class="local" id="local" aria-labelledby="local-titulo" hidden>
+      <div class="local__icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      </div>
+      <div class="local__texto">
+        <p class="local__rotulo" data-texto="localRotulo">Onde vai ser</p>
+        <h2 id="local-titulo" class="local__nome" data-texto="localNome">Nova sede do Colégio CPPEM</h2>
+        <p class="local__endereco" data-texto="localEndereco">Rodovia PE-095, 562 · Luiz Gonzaga, Caruaru-PE</p>
+        <p class="local__ref" data-texto="localReferencia">Ao lado do Buffet Renato Machado, próximo ao Fórum</p>
+      </div>
+      <a class="btn btn--contorno" id="btn-mapa" target="_blank" rel="noopener"
+         href="https://www.google.com/maps/dir/?api=1&amp;destination=-8.2534008%2C-35.9697789">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>
+        <span data-texto="botaoMapa">Como chegar</span>
+      </a>
+    </section>
+
+    <footer class="rodape">
+      <p data-texto="rodape">Colégio CPPEM · Caruaru-PE</p>
+    </footer>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
